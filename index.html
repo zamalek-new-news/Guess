@@ -24,9 +24,9 @@
     padding:calc(18px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
     display:flex;justify-content:center;align-items:flex-start;
   }
-  .wrap{width:100%;max-width:540px;position:relative}
+  .wrap{width:100%;max-width:540px;position:relative;display:flex;flex-direction:column;min-height:calc(100dvh - 42px)}
   .screen{display:none;animation:in .35s ease both}
-  .screen.active{display:block}
+  .screen.active{display:block;margin-top:auto;margin-bottom:auto}
   @keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 
   /* ---------- intro ---------- */
@@ -373,8 +373,18 @@ async function resultImage(){
   grad.addColorStop(0, "#f7d98a"); grad.addColorStop(1, "#e2b558");
   x.strokeStyle = grad; x.lineWidth = 34; x.lineCap = "round"; x.stroke();
 
-  x.fillStyle = "#ffffff"; x.font = F(900, 210);
-  x.fillText(ar(r.pct) + "٪", cx, cy + 62);
+  const numTxt = ar(r.pct), gap = 10;
+  x.textAlign = "left";
+  x.font = F(900, 200);
+  const nw = x.measureText(numTxt).width;
+  x.font = F(900, 96);
+  const pw = x.measureText("٪").width;
+  const startX = cx + (nw + gap + pw) / 2;
+  x.fillStyle = "#ffffff"; x.font = F(900, 200);
+  x.fillText(numTxt, startX - nw, cy + 66);
+  x.fillStyle = "#f0c96b"; x.font = F(900, 96);
+  x.fillText("٪", startX - nw - gap - pw, cy + 30);
+  x.textAlign = "center";
   x.fillStyle = "#8f99b1"; x.font = F(600, 34);
   x.fillText(ar(r.score) + " من " + ar(TOTAL), cx, cy + 130);
 
