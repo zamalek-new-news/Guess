@@ -332,7 +332,7 @@ const ar = n => String(n); /* western numerals */
 const $ = id => document.getElementById(id);
 const QS = QUESTIONS;
 const TOTAL = QS.length;
-const SITE_URL = location.href.split("#")[0];
+const SITE_URL = location.href.split("#")[0].split("?")[0]; /* clean url: no query junk from shares */
 
 let idx = 0, answers = [], locked = false, lastResult = null, msgText = "";
 
