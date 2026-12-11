@@ -95,10 +95,11 @@
     align-items:center;justify-content:center;line-height:1
   }
   .ring .pct{
-    font-size:46px;font-weight:900;
+    font-size:46px;font-weight:900;white-space:nowrap;
     background:linear-gradient(180deg,#fff,#f0c96b);-webkit-background-clip:text;background-clip:text;color:transparent
   }
   .ring .pct small{font-size:22px;font-weight:800}
+  .ring .pct.small{font-size:34px}
   .ring .frac{font-size:13px;color:#8f99b1;margin-top:8px;font-weight:600}
   .verdict{font-size:20px;font-weight:900;line-height:1.7;margin:16px 0 0;color:#fff}
   .verdict-sub{font-size:15px;color:#a8b2c7;line-height:1.8;margin:8px 0 0;font-weight:400}
@@ -288,6 +289,7 @@ function finish(){
 
   // عدّاد النسبة + قوس الدايرة
   const pctEl = $("pctNum");
+  pctEl.parentElement.classList.toggle("small", pct >= 100);
   let shown = 0;
   pctEl.textContent = "٠";
   const step = Math.max(18, Math.min(45, 900 / Math.max(pct, 1)));
