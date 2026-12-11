@@ -228,59 +228,59 @@
    ================================================================== */
 const QUESTIONS = [
   /* كل اختيار: label (النص) + img (مسار الصورة) + emoji (بديل لو الصورة مش موجودة) + correct */
-  { q: "أنهي فريق مصري بشجعه؟", options: [
-    { label: "الأهلي", img: "assets/opt/eg-ahly.svg", emoji: "🔴", correct: false },
-    { label: "الزمالك", img: "assets/opt/eg-zamalek.svg", emoji: "⚪", correct: true },
-    { label: "الإسماعيلي", img: "assets/opt/eg-ismaily.svg", emoji: "🟡", correct: false },
-    { label: "بيراميدز", img: "assets/opt/eg-pyramids.svg", emoji: "🔵", correct: false }
+  { q: "لعبة مازن المفضلة؟", options: [
+    { label: "فيفا", img: "assets/opt/q1-fifa.svg", emoji: "⚽", correct: true },
+    { label: "ببجي", img: "assets/opt/q1-pubg.svg", emoji: "🪂", correct: false },
+    { label: "أنشارتد", img: "assets/opt/q1-uncharted.svg", emoji: "🧭", correct: false },
+    { label: "شطرنج", img: "assets/opt/q1-chess.svg", emoji: "♟️", correct: false }
   ] },
-  { q: "وفي أوروبا بشجع مين؟", options: [
-    { label: "برشلونة", img: "assets/opt/eu-barca.svg", emoji: "⚽", correct: false },
-    { label: "مانشستر يونايتد", img: "assets/opt/eu-mufc.svg", emoji: "⚽", correct: false },
-    { label: "ريال مدريد", img: "assets/opt/eu-real.svg", emoji: "⚽", correct: true },
-    { label: "ليفربول", img: "assets/opt/eu-lfc.svg", emoji: "⚽", correct: false }
+  { q: "حرف بيحبه؟", options: [
+    { label: "م", img: "assets/opt/q2-meem.svg", emoji: "🔤", correct: false },
+    { label: "ز", img: "assets/opt/q2-zeen.svg", emoji: "🔤", correct: false },
+    { label: "أ", img: "assets/opt/q2-alef.svg", emoji: "🔤", correct: true },
+    { label: "ن", img: "assets/opt/q2-noon.svg", emoji: "🔤", correct: false }
   ] },
-  { q: "أنا من أنهي مدينة؟", options: [
-    { label: "القاهرة", img: "assets/opt/city-cairo.svg", emoji: "🏙️", correct: false },
-    { label: "الإسكندرية", img: "assets/opt/city-alex.svg", emoji: "🌊", correct: true },
-    { label: "المنصورة", img: "assets/opt/city-mansoura.svg", emoji: "🌉", correct: false },
-    { label: "بورسعيد", img: "assets/opt/city-portsaid.svg", emoji: "🚢", correct: false }
+  { q: "هواية مازن؟", options: [
+    { label: "كورة", img: "assets/opt/q3-football.svg", emoji: "⚽", correct: true },
+    { label: "جيم", img: "assets/opt/q3-gym.svg", emoji: "🏋️", correct: false },
+    { label: "كرة سلة", img: "assets/opt/q3-basket.svg", emoji: "🏀", correct: false },
+    { label: "قراية", img: "assets/opt/q3-reading.svg", emoji: "📖", correct: false }
   ] },
-  { q: "عيد ميلادي يوم كام؟", options: [
-    { label: "١٠ فبراير", img: "assets/opt/date-feb10.svg", emoji: "🎂", correct: true },
-    { label: "٢١ مارس", img: "assets/opt/date-mar21.svg", emoji: "🎈", correct: false },
-    { label: "١ يوليو", img: "assets/opt/date-jul01.svg", emoji: "📅", correct: false },
-    { label: "١٠ ديسمبر", img: "assets/opt/date-dec10.svg", emoji: "🎉", correct: false }
+  { q: "لونه المفضل؟", options: [
+    { label: "أزرق", img: "assets/opt/q4-blue.svg", emoji: "🔵", correct: false },
+    { label: "أصفر", img: "assets/opt/q4-yellow.svg", emoji: "🟡", correct: false },
+    { label: "أحمر", img: "assets/opt/q4-red.svg", emoji: "🔴", correct: false },
+    { label: "أبيض", img: "assets/opt/q4-white.svg", emoji: "⚪", correct: true }
   ] },
-  { q: "اسم الصفحة اللي بديرها إيه؟", options: [
-    { label: "Ahly New News", img: "assets/opt/page-ann.svg", emoji: "📰", correct: false },
-    { label: "Zamalek New News", img: "assets/opt/page-znn.svg", emoji: "📰", correct: true },
-    { label: "Cairo Derby", img: "assets/opt/page-cd.svg", emoji: "📰", correct: false },
-    { label: "Masry News", img: "assets/opt/page-mn.svg", emoji: "📰", correct: false }
+  { q: "فيلمه المفضل؟", options: [
+    { label: "The Shawshank Redemption", img: "assets/opt/q5-shawshank.svg", emoji: "🎬", correct: true },
+    { label: "The Godfather", img: "assets/opt/q5-godfather.svg", emoji: "🎬", correct: false },
+    { label: "The Dark Knight", img: "assets/opt/q5-darkknight.svg", emoji: "🦇", correct: false },
+    { label: "The Godfather Part II", img: "assets/opt/q5-godfather2.svg", emoji: "🎬", correct: false }
   ] },
-  { q: "بالليل بلعب أنهي لعبة؟", options: [
-    { label: "Fortnite", img: "assets/opt/game-fortnite.svg", emoji: "🪓", correct: false },
-    { label: "GTA", img: "assets/opt/game-gta.svg", emoji: "🚗", correct: false },
-    { label: "FIFA", img: "assets/opt/game-fifa.svg", emoji: "⚽", correct: true },
-    { label: "Call of Duty", img: "assets/opt/game-cod.svg", emoji: "🎯", correct: false }
+  { q: "مسلسله المفضل؟", options: [
+    { label: "Breaking Bad", img: "assets/opt/q6-breakingbad.svg", emoji: "🧪", correct: true },
+    { label: "Planet Earth II", img: "assets/opt/q6-planetearth2.svg", emoji: "🌍", correct: false },
+    { label: "Planet Earth", img: "assets/opt/q6-planetearth.svg", emoji: "🌍", correct: false },
+    { label: "Band of Brothers", img: "assets/opt/q6-bandofbrothers.svg", emoji: "🎖️", correct: false }
   ] },
-  { q: "بتفرج على أنهي رياضة غير الكورة؟", options: [
-    { label: "WWE", img: "assets/opt/sport-wwe.svg", emoji: "🏆", correct: true },
-    { label: "NBA", img: "assets/opt/sport-nba.svg", emoji: "🏀", correct: false },
-    { label: "فورمولا ١", img: "assets/opt/sport-f1.svg", emoji: "🏁", correct: false },
-    { label: "MMA", img: "assets/opt/sport-mma.svg", emoji: "🥊", correct: false }
+  { q: "أكتر حاجة بتعصبه؟", options: [
+    { label: "حد يقطع كلامك", img: "assets/opt/q7-interrupt.svg", emoji: "💬", correct: false },
+    { label: "حد يتأخر عليك في الرد", img: "assets/opt/q7-latereply.svg", emoji: "⏰", correct: true },
+    { label: "حد يستهزأ بيك", img: "assets/opt/q7-mock.svg", emoji: "😏", correct: false },
+    { label: "الفوضى", img: "assets/opt/q7-chaos.svg", emoji: "🌀", correct: false }
   ] },
-  { q: "إيه الحاجة اللي بعملها في المطبخ بالليل؟", options: [
-    { label: "كيك شوكولاتة", img: "assets/opt/food-cake.svg", emoji: "🍰", correct: false },
-    { label: "فشار بالكراميل", img: "assets/opt/food-popcorn.svg", emoji: "🍿", correct: true },
-    { label: "مكرونة بشاميل", img: "assets/opt/food-pasta.svg", emoji: "🍝", correct: false },
-    { label: "بطاطس مقلية", img: "assets/opt/food-fries.svg", emoji: "🍟", correct: false }
+  { q: "أكله المفضل؟", options: [
+    { label: "مكرونة", img: "assets/opt/q8-pasta.svg", emoji: "🍝", correct: false },
+    { label: "محشي", img: "assets/opt/q8-mahshi.svg", emoji: "🥬", correct: false },
+    { label: "سمك", img: "assets/opt/q8-fish.svg", emoji: "🐟", correct: false },
+    { label: "كل ما سبق", img: "assets/opt/q8-all.svg", emoji: "✅", correct: true }
   ] },
-  { q: "بنزّل صوري على أنهي تطبيق؟", options: [
-    { label: "تيك توك", img: "assets/opt/app-tiktok.svg", emoji: "🎵", correct: false },
-    { label: "سناب شات", img: "assets/opt/app-snapchat.svg", emoji: "👻", correct: false },
-    { label: "إنستجرام", img: "assets/opt/app-instagram.svg", emoji: "📷", correct: true },
-    { label: "تويتر", img: "assets/opt/app-twitter.svg", emoji: "🐦", correct: false }
+  { q: "مشروبه المفضل؟", options: [
+    { label: "شاي", img: "assets/opt/q9-tea.svg", emoji: "🫖", correct: true },
+    { label: "قهوة", img: "assets/opt/q9-coffee.svg", emoji: "☕", correct: false },
+    { label: "عصير", img: "assets/opt/q9-juice.svg", emoji: "🧃", correct: false },
+    { label: "مياه غازية", img: "assets/opt/q9-soda.svg", emoji: "🥤", correct: false }
   ] }
 ];
 /* ============ نهاية بلوك الأسئلة — مفيش حاجة تحته محتاجة تعديل ============ */
