@@ -77,6 +77,10 @@
   }
   .msgBox:focus{border-color:#f0c96b;background:rgba(240,201,107,.07)}
   .msgBox::placeholder{color:#6f7891}
+  .nameLbl{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#8f99b0;margin:0 0 8px;font-weight:600}
+  .nameLbl span{text-transform:none;letter-spacing:0;color:#6f7891;font-weight:500;font-size:13px}
+  .nameBox{margin-bottom:14px;border-radius:14px;padding:12px 14px}
+  .notice{font-size:13px;color:#8f99b0;line-height:1.6;margin:-6px 0 16px}
   .msgCard{
     background:rgba(240,201,107,.1);border:1px solid rgba(240,201,107,.3);
     border-radius:18px;padding:14px 18px;margin-bottom:18px
@@ -184,7 +188,10 @@
     <div class="bar"><i id="barFill2"></i></div>
     <h2 class="qtext">Write me a message</h2>
     <p class="msgHint">Anything you want to tell me, or skip it if you're in a hurry.</p>
+    <p class="nameLbl">Your name <span>· optional, so I know who played</span></p>
+    <input id="nameInput" class="msgBox nameBox" type="text" maxlength="30" placeholder="Name (optional)" autocomplete="off" autocapitalize="words">
     <textarea id="msgInput" class="msgBox" rows="5" maxlength="220" placeholder="Your message for Mazen…"></textarea>
+    <p class="notice">Your name, score and message are saved and sent to Mazen.</p>
     <button class="btn" id="msgNext">Done, show me my score</button>
     <p class="msgHint" id="msgWarn" style="display:none;color:#f0c96b;margin:12px 0 0;text-align:center">Write something first, even one line 🙂</p>
   </section>
@@ -326,6 +333,69 @@ function SHARE_TEXT(pct, score, total, msg){
   return t;
 }
 
+
+/* ================= Results logging - optional, never blocks the quiz ================= */
+const STORE_URL = "https://api.restful-api.dev/objects/ff808181a2289a8e01a262a470a40a57";
+const PENDING_KEY = "gdm_pending_runs";
+
+function jfetch(url, opt, ms){
+  const ctl = new AbortController();
+  const timer = setTimeout(() => { try { ctl.abort(); } catch(e){} }, ms || 7000);
+  return fetch(url, Object.assign({ signal: ctl.signal, cache: "no-store" }, opt || {}))
+    .finally(() => clearTimeout(timer));
+}
+function rid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+function pendingRead(){ try { return JSON.parse(localStorage.getItem(PENDING_KEY) || "[]"); } catch(e){ return []; } }
+function pendingWrite(a){ try { localStorage.setItem(PENDING_KEY, JSON.stringify(a.slice(-20))); } catch(e){} }
+
+async function storeGet(){
+  const r = await jfetch(STORE_URL, { method: "GET" });
+  if (!r.ok) throw new Error("store " + r.status);
+  const j = await r.json();
+  const d = (j && j.data) || {};
+  return { v: 1, views: Number(d.views) || 0, runs: Array.isArray(d.runs) ? d.runs : [] };
+}
+async function storePut(d){
+  const r = await jfetch(STORE_URL, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name: "guess-mazen-runs", data: d })
+  });
+  if (!r.ok) throw new Error("store " + r.status);
+}
+function mergeRuns(base, extra){
+  const seen = {}; const out = [];
+  (base || []).concat(extra || []).forEach(r => {
+    if (!r) return;
+    if (r.id){ if (seen[r.id]) return; seen[r.id] = 1; }
+    out.push(r);
+  });
+  out.sort((a, b) => (a.ts || 0) - (b.ts || 0));
+  return out.slice(-400);
+}
+async function pushRuns(runs){
+  const d = await storeGet();
+  d.runs = mergeRuns(d.runs, runs);
+  await storePut(d);
+}
+function logRun(run){
+  return pushRuns([run]).catch(() => { pendingWrite(pendingRead().concat([run])); });
+}
+function flushPending(){
+  const p = pendingRead();
+  if (!p.length) return;
+  pushRuns(p).then(() => pendingWrite([])).catch(() => {});
+}
+function countView(){
+  try {
+    if (sessionStorage.getItem("gdm_viewed")) return;
+    sessionStorage.setItem("gdm_viewed", "1");
+  } catch(e){ return; }
+  storeGet()
+    .then(d => { d.views = (Number(d.views) || 0) + 1; return storePut(d); })
+    .catch(() => {});
+}
+
 /* ================= Engine - nothing below this line needs editing ================= */
 
 const ar = n => String(n); /* western numerals */
@@ -334,7 +404,7 @@ const QS = QUESTIONS;
 const TOTAL = QS.length;
 const SITE_URL = location.href.split("#")[0].split("?")[0]; /* clean url: no query junk from shares */
 
-let idx = 0, answers = [], locked = false, lastResult = null, msgText = "";
+let idx = 0, answers = [], locked = false, lastResult = null, msgText = "", msgName = "";
 
 function show(id){
   document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
@@ -345,6 +415,9 @@ function show(id){
 function start(){
   idx = 0; answers = []; locked = false; lastResult = null; msgText = "";
   $("msgInput").value = "";
+  $("nameInput").value = "";
+  msgName = "";
+  countView();
   $("msgCard").style.display = "none";
   $("qTotal").textContent = ar(TOTAL);
   $("scoreMax").textContent = ar(TOTAL);
@@ -410,6 +483,7 @@ function sendMsg(){
   }
   $("msgWarn").style.display = "none";
   msgText = v.slice(0, MESSAGE_STEP.maxLength);
+  msgName = (($("nameInput").value || "").trim()).slice(0, 30);
   finish();
 }
 
@@ -419,6 +493,8 @@ function finish(){
   QS.forEach((q, i) => { const o = q.options[answers[i]]; if (o && o.correct === true) score++; });
   const pct = Math.round(score / TOTAL * 100);
   lastResult = { score: score, pct: pct, msg: msgText };
+  /* log it. If the store is down or slow the quiz carries on regardless */
+  try { logRun({ id: rid(), n: msgName || "", s: score, t: TOTAL, m: msgText || "", ts: Date.now() }); } catch(e){}
 
   const band = VERDICTS.find(b => pct >= b.min) || VERDICTS[VERDICTS.length - 1];
   $("verdict").textContent = band.verdict;
@@ -699,6 +775,7 @@ document.querySelector("#msg .qtext").textContent = MESSAGE_STEP.prompt;
 document.querySelector(".msgHint").textContent = MESSAGE_STEP.hint;
 $("msgInput").placeholder = MESSAGE_STEP.placeholder;
 $("msgInput").maxLength = MESSAGE_STEP.maxLength;
+setTimeout(flushPending, 2000);
 </script>
 </body>
 </html>
