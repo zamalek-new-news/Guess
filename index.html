@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>هل تعرفني؟ | اختبار مازن</title>
-<meta name="description" content="جاوب ١٠ أسئلة عن مازن وشوف بتعرفه بنسبة كام في المية">
+<title>Do You Know Me? | The Mazen Quiz</title>
+<meta name="description" content="9 questions about Mazen. See how well you really know him.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="هل تعرفني؟">
-<meta property="og:description" content="جاوب ١٠ أسئلة عن مازن وشوف بتعرفه بنسبة كام في المية">
+<meta property="og:title" content="Do You Know Me?">
+<meta property="og:description" content="9 questions about Mazen. See how well you really know him.">
 <meta name="theme-color" content="#0b0e17">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -82,7 +82,7 @@
   .qtext{font-size:clamp(22px,6.4vw,27px);font-weight:800;line-height:1.6;margin:0 0 22px}
   .opts{display:flex;flex-direction:column;gap:11px}
   .opt{
-    display:flex;align-items:center;gap:13px;width:100%;text-align:right;
+    display:flex;align-items:center;gap:13px;width:100%;text-align:left;
     font-family:inherit;font-size:17px;font-weight:600;color:#eef1f7;cursor:pointer;
     background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.1);
     padding:16px;border-radius:16px;line-height:1.5;
@@ -148,17 +148,17 @@
 
   <!-- ============ INTRO ============ -->
   <section id="intro" class="screen active">
-    <div class="badge">اختبار سريع • دقيقة واحدة</div>
-    <h1>هل تعرفني؟</h1>
-    <p class="lead"><b id="qcount">٩</b> أسئلة عني ورسالة تكتبهالي. لو إنت صاحبي بجد هتجيب <b>١٠٠٪</b> من غير ما تفكر كتير.</p>
-    <button class="btn" id="startBtn">يلا نبدأ</button>
-    <p class="foot">من مازن • من غير تسجيل ولا حاجة<br>بس اختار إجابة واحدة في كل سؤال</p>
+    <div class="badge">Quick quiz • 1 minute</div>
+    <h1>Do you actually know me?</h1>
+    <p class="lead"><b id="qcount">9</b> questions about me, plus a message you write for me. If you're a real friend you'll score <b>100%</b> without even thinking.</p>
+    <button class="btn" id="startBtn">Let's go</button>
+    <p class="foot">From Mazen • No sign-up, no nothing<br>Just pick one answer per question</p>
   </section>
 
   <!-- ============ QUIZ ============ -->
   <section id="quiz" class="screen">
     <div class="topbar">
-      <div class="counter">السؤال <b id="qNow">١</b> من <span id="qTotal">١٠</span></div>
+      <div class="counter">Question <b id="qNow">1</b> of <span id="qTotal">9</span></div>
     </div>
     <div class="bar"><i id="barFill"></i></div>
     <h2 class="qtext" id="qText"></h2>
@@ -167,13 +167,13 @@
 
   <!-- ============ MESSAGE ============ -->
   <section id="msg" class="screen">
-    <div class="topbar"><div class="counter">آخر خطوة</div></div>
+    <div class="topbar"><div class="counter">Last step</div></div>
     <div class="bar"><i id="barFill2"></i></div>
-    <h2 class="qtext">اكتب رسالة ليا</h2>
-    <p class="msgHint">اكتب أي حاجة تحب تقولهالي، أو عدّي لو مستعجل.</p>
-    <textarea id="msgInput" class="msgBox" rows="5" maxlength="220" placeholder="رسالتك لمازن…"></textarea>
-    <button class="btn" id="msgNext">خلصت، وريني نتيجتي</button>
-    <button class="btn ghost" id="msgSkip">عدّي من غير رسالة</button>
+    <h2 class="qtext">Write me a message</h2>
+    <p class="msgHint">Anything you want to tell me, or skip it if you're in a hurry.</p>
+    <textarea id="msgInput" class="msgBox" rows="5" maxlength="220" placeholder="Your message for Mazen…"></textarea>
+    <button class="btn" id="msgNext">Done, show me my score</button>
+    <button class="btn ghost" id="msgSkip">Skip the message</button>
   </section>
 
   <!-- ============ RESULT ============ -->
@@ -192,126 +192,128 @@
           </defs>
         </svg>
         <div class="val">
-          <div class="pct"><span id="pctNum">٠</span><small>٪</small></div>
-          <div class="frac"><span id="scoreNum">٠</span> من <span id="scoreMax">١٠</span></div>
+          <div class="pct"><span id="pctNum">0</span><small>%</small></div>
+          <div class="frac"><span id="scoreNum">0</span> of <span id="scoreMax">9</span></div>
         </div>
       </div>
       <p class="verdict" id="verdict"></p>
       <p class="verdict-sub" id="verdictSub"></p>
     </div>
     <div class="msgCard" id="msgCard" style="display:none">
-      <div class="msgCardTitle">رسالتك لمازن</div>
+      <div class="msgCardTitle">Your message for Mazen</div>
       <div class="msgCardBody" id="msgCardBody"></div>
     </div>
-    <button class="btn" id="shareBtn">ابعت النتيجة على واتساب</button>
-    <button class="btn ghost" id="imgBtn">حمّل النتيجة كصورة</button>
-    <button class="btn ghost" id="copyBtn">انسخ لينك الاختبار</button>
-    <div class="section-title">شوف الأجوبة الصح</div>
+    <button class="btn" id="shareBtn">Share my score on WhatsApp</button>
+    <button class="btn ghost" id="imgBtn">Download my result as an image</button>
+    <button class="btn ghost" id="copyBtn">Copy the quiz link</button>
+    <div class="section-title">See the correct answers</div>
     <div class="review" id="review"></div>
-    <button class="btn ghost" id="againBtn">أعد الاختبار من الأول</button>
+    <button class="btn ghost" id="againBtn">Start over</button>
   </section>
 
 </div>
-<div class="toast" id="toast">تم النسخ</div>
+<div class="toast" id="toast">Copied</div>
 
 <script>
 /* ==================================================================
-   ✏️  بلوك الأسئلة — ده المكان الوحيد اللي بيتعدل
+   ✏️  Question block - the only place you need to edit
    ------------------------------------------------------------------
-   استبدل اللي بين [ ... ] بأسئلتك. كل سؤال في سطر واحد بالشكل ده:
+   Replace what sits between [ ... ] with your own questions. One line each:
 
-     { q: "نص السؤال", options: ["اختيار ١","اختيار ٢","اختيار ٣","اختيار ٤"], answer: 0 },
+     { q: "question text", options: ["option 1","option 2","option 3","option 4"], answer: 0 },
 
-   • options: أربع اختيارات، كل اختيار فيه label (النص) و img (مسار الصورة) و emoji (بديل لو الصورة مش موجودة) و correct (true للإجابة الصح بس).
-   • الصور كلها في فولدر assets/opt — لو بدّلت سؤال، بدّل صوره معاه أو سيبها وبتظهر الإيموجي.
-   • عدد الأسئلة مفتوح: زوّد أو اقلل سطور، والصفحة بتتظبط لوحدها.
+   - options: four choices, each with label (the text), img (image path), emoji
+     (fallback if the image is missing) and correct (true on the right answer only).
+   - Every image lives in assets/opt - if you swap a question, swap its images
+     with it, or leave them out and the emoji shows instead.
+   - Any number of questions works: add or remove lines and the page adjusts.
    ================================================================== */
 const QUESTIONS = [
-  /* كل اختيار: label (النص) + img (مسار الصورة) + emoji (بديل لو الصورة مش موجودة) + correct */
-  { q: "لعبة مازن المفضلة؟", options: [
-    { label: "فيفا", img: "assets/opt/q1-fifa.svg", emoji: "⚽", correct: true },
-    { label: "ببجي", img: "assets/opt/q1-pubg.svg", emoji: "🪂", correct: false },
-    { label: "أنشارتد", img: "assets/opt/q1-uncharted.svg", emoji: "🧭", correct: false },
-    { label: "شطرنج", img: "assets/opt/q1-chess.svg", emoji: "♟️", correct: false }
+  /* each option: label (text) + img (image path) + emoji (fallback if the image fails) + correct */
+  { q: "Mazen's favourite game?", options: [
+    { label: "FIFA", img: "assets/opt/q1-fifa.svg", emoji: "⚽", correct: true },
+    { label: "PUBG", img: "assets/opt/q1-pubg.svg", emoji: "🪂", correct: false },
+    { label: "Uncharted", img: "assets/opt/q1-uncharted.svg", emoji: "🧭", correct: false },
+    { label: "Chess", img: "assets/opt/q1-chess.svg", emoji: "♟️", correct: false }
   ] },
-  { q: "حرف بيحبه؟", options: [
-    { label: "م", img: "assets/opt/q2-meem.svg", emoji: "🔤", correct: false },
-    { label: "ز", img: "assets/opt/q2-zeen.svg", emoji: "🔤", correct: false },
-    { label: "أ", img: "assets/opt/q2-alef.svg", emoji: "🔤", correct: true },
-    { label: "ن", img: "assets/opt/q2-noon.svg", emoji: "🔤", correct: false }
+  { q: "Which letter does he like?", options: [
+    { label: "Meem", img: "assets/opt/q2-meem.svg", emoji: "🔤", correct: false },
+    { label: "Zayn", img: "assets/opt/q2-zeen.svg", emoji: "🔤", correct: false },
+    { label: "Alef", img: "assets/opt/q2-alef.svg", emoji: "🔤", correct: true },
+    { label: "Noon", img: "assets/opt/q2-noon.svg", emoji: "🔤", correct: false }
   ] },
-  { q: "هواية مازن؟", options: [
-    { label: "كورة", img: "assets/opt/q3-football.svg", emoji: "⚽", correct: true },
-    { label: "جيم", img: "assets/opt/q3-gym.svg", emoji: "🏋️", correct: false },
-    { label: "كرة سلة", img: "assets/opt/q3-basket.svg", emoji: "🏀", correct: false },
-    { label: "قراية", img: "assets/opt/q3-reading.svg", emoji: "📖", correct: false }
+  { q: "Mazen's hobby?", options: [
+    { label: "Football", img: "assets/opt/q3-football.svg", emoji: "⚽", correct: true },
+    { label: "The gym", img: "assets/opt/q3-gym.svg", emoji: "🏋️", correct: false },
+    { label: "Basketball", img: "assets/opt/q3-basket.svg", emoji: "🏀", correct: false },
+    { label: "Reading", img: "assets/opt/q3-reading.svg", emoji: "📖", correct: false }
   ] },
-  { q: "لونه المفضل؟", options: [
-    { label: "أزرق", img: "assets/opt/q4-blue.svg", emoji: "🔵", correct: false },
-    { label: "أصفر", img: "assets/opt/q4-yellow.svg", emoji: "🟡", correct: false },
-    { label: "أحمر", img: "assets/opt/q4-red.svg", emoji: "🔴", correct: false },
-    { label: "أبيض", img: "assets/opt/q4-white.svg", emoji: "⚪", correct: true }
+  { q: "His favourite colour?", options: [
+    { label: "Blue", img: "assets/opt/q4-blue.svg", emoji: "🔵", correct: false },
+    { label: "Yellow", img: "assets/opt/q4-yellow.svg", emoji: "🟡", correct: false },
+    { label: "Red", img: "assets/opt/q4-red.svg", emoji: "🔴", correct: false },
+    { label: "White", img: "assets/opt/q4-white.svg", emoji: "⚪", correct: true }
   ] },
-  { q: "فيلمه المفضل؟", options: [
+  { q: "His favourite film?", options: [
     { label: "The Shawshank Redemption", img: "assets/opt/q5-shawshank.svg", emoji: "🎬", correct: true },
     { label: "The Godfather", img: "assets/opt/q5-godfather.svg", emoji: "🎬", correct: false },
     { label: "The Dark Knight", img: "assets/opt/q5-darkknight.svg", emoji: "🦇", correct: false },
     { label: "The Godfather Part II", img: "assets/opt/q5-godfather2.svg", emoji: "🎬", correct: false }
   ] },
-  { q: "مسلسله المفضل؟", options: [
+  { q: "His favourite series?", options: [
     { label: "Breaking Bad", img: "assets/opt/q6-breakingbad.svg", emoji: "🧪", correct: true },
-    { label: "Planet Earth II", img: "assets/opt/q6-planetearth2.svg", emoji: "🌍", correct: false },
-    { label: "Planet Earth", img: "assets/opt/q6-planetearth.svg", emoji: "🌍", correct: false },
-    { label: "Band of Brothers", img: "assets/opt/q6-bandofbrothers.svg", emoji: "🎖️", correct: false }
+    { label: "Lupin", img: "assets/opt/q6-lupin.svg", emoji: "💎", correct: false },
+    { label: "Prison Break", img: "assets/opt/q6-prisonbreak.svg", emoji: "🔓", correct: false },
+    { label: "The Sopranos", img: "assets/opt/q6-sopranos.svg", emoji: "🚬", correct: false }
   ] },
-  { q: "أكتر حاجة بتعصبه؟", options: [
-    { label: "حد يقطع كلامك", img: "assets/opt/q7-interrupt.svg", emoji: "💬", correct: false },
-    { label: "حد يتأخر عليك في الرد", img: "assets/opt/q7-latereply.svg", emoji: "⏰", correct: true },
-    { label: "حد يستهزأ بيك", img: "assets/opt/q7-mock.svg", emoji: "😏", correct: false },
-    { label: "الفوضى", img: "assets/opt/q7-chaos.svg", emoji: "🌀", correct: false }
+  { q: "What winds him up the most?", options: [
+    { label: "Being cut off mid-sentence", img: "assets/opt/q7-interrupt.svg", emoji: "💬", correct: false },
+    { label: "Slow replies", img: "assets/opt/q7-latereply.svg", emoji: "⏰", correct: true },
+    { label: "Being mocked", img: "assets/opt/q7-mock.svg", emoji: "😏", correct: false },
+    { label: "Mess", img: "assets/opt/q7-chaos.svg", emoji: "🌀", correct: false }
   ] },
-  { q: "أكله المفضل؟", options: [
-    { label: "مكرونة", img: "assets/opt/q8-pasta.svg", emoji: "🍝", correct: false },
-    { label: "محشي", img: "assets/opt/q8-mahshi.svg", emoji: "🥬", correct: false },
-    { label: "سمك", img: "assets/opt/q8-fish.svg", emoji: "🐟", correct: false },
-    { label: "كل ما سبق", img: "assets/opt/q8-all.svg", emoji: "✅", correct: true }
+  { q: "His favourite food?", options: [
+    { label: "Pasta", img: "assets/opt/q8-pasta.svg", emoji: "🍝", correct: false },
+    { label: "Mahshi", img: "assets/opt/q8-mahshi.svg", emoji: "🥬", correct: false },
+    { label: "Fish", img: "assets/opt/q8-fish.svg", emoji: "🐟", correct: false },
+    { label: "All of the above", img: "assets/opt/q8-all.svg", emoji: "✅", correct: true }
   ] },
-  { q: "مشروبه المفضل؟", options: [
-    { label: "شاي", img: "assets/opt/q9-tea.svg", emoji: "🫖", correct: true },
-    { label: "قهوة", img: "assets/opt/q9-coffee.svg", emoji: "☕", correct: false },
-    { label: "عصير", img: "assets/opt/q9-juice.svg", emoji: "🧃", correct: false },
-    { label: "مياه غازية", img: "assets/opt/q9-soda.svg", emoji: "🥤", correct: false }
+  { q: "His favourite drink?", options: [
+    { label: "Tea", img: "assets/opt/q9-tea.svg", emoji: "🫖", correct: true },
+    { label: "Coffee", img: "assets/opt/q9-coffee.svg", emoji: "☕", correct: false },
+    { label: "Juice", img: "assets/opt/q9-juice.svg", emoji: "🧃", correct: false },
+    { label: "Soda", img: "assets/opt/q9-soda.svg", emoji: "🥤", correct: false }
   ] }
 ];
-/* ============ نهاية بلوك الأسئلة — مفيش حاجة تحته محتاجة تعديل ============ */
+/* ============ end of question block - nothing below needs editing ============ */
 
-/* خطوة الرسالة — بتيجي بعد آخر سؤال ومش داخلة في حساب النتيجة */
+/* Message step - comes after the last question and does not count towards the score */
 const MESSAGE_STEP = {
-  prompt: "اكتب رسالة ليا",
-  hint: "اكتب أي حاجة تحب تقولهالي، أو عدّي لو مستعجل.",
-  placeholder: "رسالتك لمازن…",
+  prompt: "Write me a message",
+  hint: "Anything you want to tell me, or skip it if you're in a hurry.",
+  placeholder: "Your message for Mazen…",
   maxLength: 220
 };
 
-/* التعليق على النتيجة — النسبة المئوية (أعلى حد بيبدأ من فوق) */
+/* Result lines - by percentage, highest band first */
 const VERDICTS = [
-  { min: 100, verdict: "إنت عارفني أكتر مني 😂",       sub: "١٠٠٪… مفيش سؤال واحد فاتك، إنت صاحبي بجد." },
-  { min: 80,  verdict: "إنت صاحبي من زمان 🫡",          sub: "قريب أوي من المية… ناقصك سؤال واحد وتبقى خبير." },
-  { min: 50,  verdict: "نص الطريق… محتاجين قعدة 😄",    sub: "تعرف عني حاجات كتير، والقعدة الجاية هتكمّل الباقي." },
-  { min: 30,  verdict: "لسه في حاجات كتير تعرفها 😅",   sub: "مش وحش خالص… شوف الأجوبة تحت وهتعرفني أحسن." },
-  { min: 0,   verdict: "إحنا لسه في أول الحكاية 😄",    sub: "معلش، الأجوبة الصح تحت، وأنا مستني أعرفك بنفسي." }
+  { min: 100, verdict: "You know me better than I do 😂", sub: "100%… not a single one missed. You're a real friend." },
+  { min: 80,  verdict: "You're a proper friend 🫡",        sub: "So close to perfect - one more and you're an expert." },
+  { min: 50,  verdict: "Halfway there… let's talk 😄",    sub: "You know a lot about me. The next catch-up fills in the rest." },
+  { min: 30,  verdict: "Plenty left to find out 😅",      sub: "Not bad at all - the answers are below, come get to know me." },
+  { min: 0,   verdict: "We're still on chapter one 😄",   sub: "No worries - the right answers are below. Let me introduce myself." }
 ];
 
 function SHARE_TEXT(pct, score, total, msg){
-  let t = 'أنا عارف مازن بنسبة ' + pct + '٪ 😅\n(' + score + ' من ' + total + ')';
-  if (msg) t += '\n\nرسالتي لمازن:\n«' + msg + '»';
-  t += '\n\nتقدر تعرف هو بنسبة كام في "هل تعرفني؟"';
+  let t = "I know Mazen " + pct + "% 😅\n(" + score + " of " + total + ")";
+  if (msg) t += "\n\nMy message for Mazen:\n\"" + msg + "\"";
+  t += "\n\nSee how well you know him in \"Do You Know Me?\"";
   return t;
 }
 
-/* ================= المحرك — مفيش حاجة محتاجة تعديل تحت السطر ده ================= */
+/* ================= Engine - nothing below this line needs editing ================= */
 
-const ar = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
+const ar = n => String(n); /* western numerals */
 const $ = id => document.getElementById(id);
 const QS = QUESTIONS;
 const TOTAL = QS.length;
@@ -402,11 +404,11 @@ function finish(){
   if (msgText){ $("msgCardBody").textContent = msgText; $("msgCard").style.display = "block"; }
   else { $("msgCard").style.display = "none"; }
 
-  // عدّاد النسبة + قوس الدايرة
+  // percentage counter + ring arc
   const pctEl = $("pctNum");
   pctEl.parentElement.classList.toggle("small", pct >= 100);
   let shown = 0;
-  pctEl.textContent = "٠";
+  pctEl.textContent = "0";
   const step = Math.max(18, Math.min(45, 900 / Math.max(pct, 1)));
   const t = setInterval(() => {
     shown++;
@@ -436,7 +438,7 @@ function finish(){
     if (!right){
       const m = document.createElement("div");
       m.className = "mine";
-      m.textContent = "إجابتك: " + (mineOpt ? mineOpt.label : "مفيش");
+      m.textContent = "Your answer: " + (mineOpt ? mineOpt.label : "none");
       d.appendChild(m);
     }
     rev.appendChild(d);
@@ -456,7 +458,7 @@ function share(){
   }
 }
 
-/* صورة النتيجة (١٠٨٠×١٣٥٠) — تتشارك أو تتحمل */
+/* Result image (1080x1350) - share it or download it */
 async function resultImage(){
   const r = lastResult || { pct: 0, score: 0 };
   const band = VERDICTS.find(b => r.pct >= b.min) || VERDICTS[VERDICTS.length - 1];
@@ -472,7 +474,7 @@ async function resultImage(){
   bg.addColorStop(0, "#1d2544"); bg.addColorStop(.45, "#10152a"); bg.addColorStop(1, "#080a12");
   x.fillStyle = bg; x.fillRect(0, 0, W, H);
 
-  x.textAlign = "center"; x.direction = "rtl";
+  x.textAlign = "center"; x.direction = "ltr";
 
   x.fillStyle = "rgba(240,201,107,.14)";
   x.strokeStyle = "rgba(240,201,107,.35)";
@@ -480,9 +482,9 @@ async function resultImage(){
   const bw = 360, bh = 74, bx = W/2 - bw/2, by = 92;
   x.beginPath(); x.roundRect ? x.roundRect(bx, by, bw, bh, 37) : x.rect(bx, by, bw, bh); x.fill(); x.stroke();
   x.fillStyle = "#f0c96b"; x.font = F(600, 30);
-  x.fillText("هل تعرفني؟", W/2, by + 49);
+  x.fillText("Do You Know Me?", W/2, by + 49);
 
-  // دايرة النسبة
+  // percentage ring
   const cx = W/2, cy = 560, rad = 250;
   x.beginPath(); x.arc(cx, cy, rad, 0, Math.PI*2);
   x.strokeStyle = "rgba(255,255,255,.09)"; x.lineWidth = 34; x.stroke();
@@ -492,22 +494,22 @@ async function resultImage(){
   grad.addColorStop(0, "#f7d98a"); grad.addColorStop(1, "#e2b558");
   x.strokeStyle = grad; x.lineWidth = 34; x.lineCap = "round"; x.stroke();
 
-  const numTxt = ar(r.pct), gap = 10;
+  const numTxt = ar(r.pct), gap = 8;
   x.textAlign = "left";
   x.font = F(900, 200);
   const nw = x.measureText(numTxt).width;
   x.font = F(900, 96);
-  const pw = x.measureText("٪").width;
-  const startX = cx + (nw + gap + pw) / 2;
+  const pw = x.measureText("%").width;
+  const startX = cx - (nw + gap + pw) / 2;
   x.fillStyle = "#ffffff"; x.font = F(900, 200);
-  x.fillText(numTxt, startX - nw, cy + 66);
+  x.fillText(numTxt, startX, cy + 66);
   x.fillStyle = "#f0c96b"; x.font = F(900, 96);
-  x.fillText("٪", startX - nw - gap - pw, cy + 30);
+  x.fillText("%", startX + nw + gap, cy + 26);
   x.textAlign = "center";
   x.fillStyle = "#8f99b1"; x.font = F(600, 34);
-  x.fillText(ar(r.score) + " من " + ar(TOTAL), cx, cy + 130);
+  x.fillText(r.score + " of " + TOTAL, cx, cy + 130);
 
-  x.fillStyle = "#ffffff"; x.font = F(900, 52);
+  x.fillStyle = "#ffffff"; x.font = F(900, 46);
   x.fillText(band.verdict, W/2, 902);
 
   x.fillStyle = "#a8b2c7"; x.font = F(400, 34);
@@ -521,7 +523,7 @@ async function resultImage(){
     if (x.roundRect) x.roundRect(90, boxTop, W - 180, boxH, 28); else x.rect(90, boxTop, W - 180, boxH);
     x.fill(); x.stroke();
     x.fillStyle = "#f0c96b"; x.font = F(700, 26);
-    x.fillText("رسالتي لمازن", W/2, boxTop + 44);
+    x.fillText("My message for Mazen", W/2, boxTop + 44);
     x.fillStyle = "#ffffff"; x.font = F(400, 32);
     const lines = wrapLines(x, r.msg, W - 280);
     lines.slice(0, 2).forEach((l, i) => x.fillText(l, W/2, boxTop + 94 + i * 44));
@@ -532,7 +534,7 @@ async function resultImage(){
   }
 
   x.fillStyle = "rgba(255,255,255,.45)"; x.font = F(600, 30);
-  x.fillText("جرّب إنت كمان: " + SITE_URL.replace(/^https?:\/\//, ""), W/2, H - 52);
+  x.fillText("Try it too: " + SITE_URL.replace(/^https?:\/\//, ""), W/2, H - 52);
 
   const blob = await new Promise(res => c.toBlob(res, "image/png"));
   if (!blob) return;
@@ -586,7 +588,7 @@ $("msgNext").addEventListener("click", sendMsg);
 $("msgSkip").addEventListener("click", () => { msgText = ""; finish(); });
 $("againBtn").addEventListener("click", start);
 
-/* تهيئة النصوص من بلوك الرسالة */
+/* wire the text up from the message block */
 $("qcount").textContent = ar(QS.length);
 document.querySelector("#msg .qtext").textContent = MESSAGE_STEP.prompt;
 document.querySelector(".msgHint").textContent = MESSAGE_STEP.hint;
