@@ -57,6 +57,20 @@
   .btn.ghost:active{transform:scale(.975)}
   .btn+.btn{margin-top:12px}
   .foot{margin-top:24px;text-align:center;font-size:13px;color:#6f7891;line-height:1.9}
+  .msgHint{font-size:15px;color:#a8b2c7;line-height:1.8;margin:0 0 16px}
+  .msgBox{
+    width:100%;font-family:inherit;font-size:16px;line-height:1.8;color:#eef1f7;
+    background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.12);
+    border-radius:16px;padding:14px 16px;resize:none;margin-bottom:18px;outline:none
+  }
+  .msgBox:focus{border-color:#f0c96b;background:rgba(240,201,107,.07)}
+  .msgBox::placeholder{color:#6f7891}
+  .msgCard{
+    background:rgba(240,201,107,.1);border:1px solid rgba(240,201,107,.3);
+    border-radius:18px;padding:14px 18px;margin-bottom:18px
+  }
+  .msgCardTitle{font-size:12px;font-weight:700;color:#f0c96b;margin-bottom:6px;letter-spacing:.3px}
+  .msgCardBody{font-size:16px;line-height:1.8;color:#fff;white-space:pre-wrap;word-break:break-word}
 
   /* ---------- quiz ---------- */
   .topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
@@ -133,7 +147,7 @@
   <section id="intro" class="screen active">
     <div class="badge">اختبار سريع • دقيقة واحدة</div>
     <h1>هل تعرفني؟</h1>
-    <p class="lead">١٠ أسئلة عني. لو إنت صاحبي بجد هتجيب <b>١٠٠٪</b> من غير ما تفكر كتير.</p>
+    <p class="lead"><b id="qcount">٩</b> أسئلة عني ورسالة تكتبهالي. لو إنت صاحبي بجد هتجيب <b>١٠٠٪</b> من غير ما تفكر كتير.</p>
     <button class="btn" id="startBtn">يلا نبدأ</button>
     <p class="foot">من مازن • من غير تسجيل ولا حاجة<br>بس اختار إجابة واحدة في كل سؤال</p>
   </section>
@@ -146,6 +160,17 @@
     <div class="bar"><i id="barFill"></i></div>
     <h2 class="qtext" id="qText"></h2>
     <div class="opts" id="opts"></div>
+  </section>
+
+  <!-- ============ MESSAGE ============ -->
+  <section id="msg" class="screen">
+    <div class="topbar"><div class="counter">آخر خطوة</div></div>
+    <div class="bar"><i id="barFill2"></i></div>
+    <h2 class="qtext">ابعتلي رسالة</h2>
+    <p class="msgHint">اكتب أي حاجة تحب تقولهالي، أو عدّي لو مستعجل.</p>
+    <textarea id="msgInput" class="msgBox" rows="5" maxlength="220" placeholder="رسالتك لمازن…"></textarea>
+    <button class="btn" id="msgNext">خلصت، وريني نتيجتي</button>
+    <button class="btn ghost" id="msgSkip">عدّي من غير رسالة</button>
   </section>
 
   <!-- ============ RESULT ============ -->
@@ -170,6 +195,10 @@
       </div>
       <p class="verdict" id="verdict"></p>
       <p class="verdict-sub" id="verdictSub"></p>
+    </div>
+    <div class="msgCard" id="msgCard" style="display:none">
+      <div class="msgCardTitle">رسالتك لمازن</div>
+      <div class="msgCardBody" id="msgCardBody"></div>
     </div>
     <button class="btn" id="shareBtn">ابعت النتيجة على واتساب</button>
     <button class="btn ghost" id="imgBtn">حمّل النتيجة كصورة</button>
@@ -204,10 +233,17 @@ const QUESTIONS = [
   { q: "بالليل بلعب أنهي لعبة؟",                 options: ["Fortnite", "GTA", "FIFA", "Call of Duty"], answer: 2 },
   { q: "بتفرج على أنهي رياضة غير الكورة؟",        options: ["WWE", "NBA", "فورمولا ١", "MMA"], answer: 0 },
   { q: "إيه الحاجة اللي بعملها في المطبخ بالليل؟", options: ["كيك شوكولاتة", "فشار بالكراميل", "مكرونة بشاميل", "بطاطس مقلية"], answer: 1 },
-  { q: "بنزّل صوري على أنهي تطبيق؟",             options: ["تيك توك", "سناب شات", "إنستجرام", "تويتر"], answer: 2 },
-  { q: "إيه الاسم اللي مش بحبه خالص؟",           options: ["مازن", "مازونه", "مزيون", "ميزو"], answer: 2 }
+  { q: "بنزّل صوري على أنهي تطبيق؟",             options: ["تيك توك", "سناب شات", "إنستجرام", "تويتر"], answer: 2 }
 ];
 /* ============ نهاية بلوك الأسئلة — مفيش حاجة تحته محتاجة تعديل ============ */
+
+/* خطوة الرسالة — بتيجي بعد آخر سؤال ومش داخلة في حساب النتيجة */
+const MESSAGE_STEP = {
+  prompt: "ابعتلي رسالة",
+  hint: "اكتب أي حاجة تحب تقولهالي، أو عدّي لو مستعجل.",
+  placeholder: "رسالتك لمازن…",
+  maxLength: 220
+};
 
 /* التعليق على النتيجة — النسبة المئوية (أعلى حد بيبدأ من فوق) */
 const VERDICTS = [
@@ -218,8 +254,12 @@ const VERDICTS = [
   { min: 0,   verdict: "إنت جاي من صفحة تانية 😭",   sub: "معلش، ابدأ من الأول وشوف الأجوبة الصح تحت." }
 ];
 
-const SHARE_TEXT = (pct, score, total) =>
-  'أنا عارف مازن بنسبة ' + pct + '٪ 😅\n(' + score + ' من ' + total + ')\nتقدر تعرف هو بنسبة كام في "هل تعرفني؟"';
+function SHARE_TEXT(pct, score, total, msg){
+  let t = 'أنا عارف مازن بنسبة ' + pct + '٪ 😅\n(' + score + ' من ' + total + ')';
+  if (msg) t += '\n\nرسالتي لمازن:\n«' + msg + '»';
+  t += '\n\nتقدر تعرف هو بنسبة كام في "هل تعرفني؟"';
+  return t;
+}
 
 /* ================= المحرك — مفيش حاجة محتاجة تعديل تحت السطر ده ================= */
 
@@ -229,7 +269,7 @@ const QS = QUESTIONS;
 const TOTAL = QS.length;
 const SITE_URL = location.href.split("#")[0];
 
-let idx = 0, answers = [], locked = false, lastResult = null;
+let idx = 0, answers = [], locked = false, lastResult = null, msgText = "";
 
 function show(id){
   document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
@@ -238,7 +278,9 @@ function show(id){
 }
 
 function start(){
-  idx = 0; answers = []; locked = false; lastResult = null;
+  idx = 0; answers = []; locked = false; lastResult = null; msgText = "";
+  $("msgInput").value = "";
+  $("msgCard").style.display = "none";
   $("qTotal").textContent = ar(TOTAL);
   $("scoreMax").textContent = ar(TOTAL);
   render();
@@ -272,8 +314,20 @@ function pick(i, btn){
   answers[idx] = i;
   setTimeout(() => {
     if (idx + 1 < TOTAL){ idx++; render(); }
-    else finish();
+    else showMsg();
   }, 210);
+}
+
+function showMsg(){
+  $("barFill2").style.width = "100%";
+  $("msgInput").value = msgText;
+  show("msg");
+  setTimeout(() => { try { $("msgInput").focus(); } catch(e){} }, 350);
+}
+
+function sendMsg(){
+  msgText = ($("msgInput").value || "").trim().slice(0, MESSAGE_STEP.maxLength);
+  finish();
 }
 
 function finish(){
@@ -281,11 +335,13 @@ function finish(){
   let score = 0;
   QS.forEach((q, i) => { if (answers[i] === q.answer) score++; });
   const pct = Math.round(score / TOTAL * 100);
-  lastResult = { score: score, pct: pct };
+  lastResult = { score: score, pct: pct, msg: msgText };
 
   const band = VERDICTS.find(b => pct >= b.min) || VERDICTS[VERDICTS.length - 1];
   $("verdict").textContent = band.verdict;
   $("verdictSub").textContent = band.sub;
+  if (msgText){ $("msgCardBody").textContent = msgText; $("msgCard").style.display = "block"; }
+  else { $("msgCard").style.display = "none"; }
 
   // عدّاد النسبة + قوس الدايرة
   const pctEl = $("pctNum");
@@ -331,7 +387,7 @@ function finish(){
 
 function share(){
   const r = lastResult || { pct: 0, score: 0 };
-  const text = SHARE_TEXT(ar(r.pct), ar(r.score), ar(TOTAL));
+  const text = SHARE_TEXT(ar(r.pct), ar(r.score), ar(TOTAL), r.msg || "");
   if (navigator.share){
     navigator.share({ text: text, url: SITE_URL }).catch(() => {});
   } else {
@@ -391,13 +447,31 @@ async function resultImage(){
   x.fillText(ar(r.score) + " من " + ar(TOTAL), cx, cy + 130);
 
   x.fillStyle = "#ffffff"; x.font = F(900, 52);
-  x.fillText(band.verdict, W/2, 950);
+  x.fillText(band.verdict, W/2, 930);
 
   x.fillStyle = "#a8b2c7"; x.font = F(400, 34);
-  wrapText(x, band.sub, W/2, 1015, W - 160, 50);
+  wrapText(x, band.sub, W/2, 992, W - 160, 48);
+
+  if (r.msg){
+    const boxTop = 1082, boxH = 196;
+    x.fillStyle = "rgba(240,201,107,.12)";
+    x.strokeStyle = "rgba(240,201,107,.35)"; x.lineWidth = 3;
+    x.beginPath();
+    if (x.roundRect) x.roundRect(90, boxTop, W - 180, boxH, 28); else x.rect(90, boxTop, W - 180, boxH);
+    x.fill(); x.stroke();
+    x.fillStyle = "#f0c96b"; x.font = F(700, 26);
+    x.fillText("رسالتي لمازن", W/2, boxTop + 46);
+    x.fillStyle = "#ffffff"; x.font = F(400, 32);
+    const lines = wrapLines(x, r.msg, W - 280);
+    lines.slice(0, 2).forEach((l, i) => x.fillText(l, W/2, boxTop + 100 + i * 44));
+    if (lines.length > 2){
+      x.fillStyle = "rgba(255,255,255,.5)"; x.font = F(400, 28);
+      x.fillText("…", W/2, boxTop + 100 + 2 * 44);
+    }
+  }
 
   x.fillStyle = "rgba(255,255,255,.45)"; x.font = F(600, 30);
-  x.fillText("جرّب إنت كمان: " + SITE_URL.replace(/^https?:\/\//, ""), W/2, H - 90);
+  x.fillText("جرّب إنت كمان: " + SITE_URL.replace(/^https?:\/\//, ""), W/2, H - 70);
 
   const blob = await new Promise(res => c.toBlob(res, "image/png"));
   if (!blob) return;
@@ -412,7 +486,7 @@ async function resultImage(){
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
 
-function wrapText(ctx, text, cx, y, maxW, lh){
+function wrapLines(ctx, text, maxW){
   const words = String(text).split(" ");
   let line = "", lines = [];
   words.forEach(w => {
@@ -421,7 +495,11 @@ function wrapText(ctx, text, cx, y, maxW, lh){
     else line = test;
   });
   if (line) lines.push(line);
-  lines.forEach((l, i) => ctx.fillText(l, cx, y + i * lh));
+  return lines;
+}
+
+function wrapText(ctx, text, cx, y, maxW, lh){
+  wrapLines(ctx, text, maxW).forEach((l, i) => ctx.fillText(l, cx, y + i * lh));
 }
 
 function copyLink(){
@@ -443,7 +521,16 @@ $("startBtn").addEventListener("click", start);
 $("shareBtn").addEventListener("click", share);
 $("imgBtn").addEventListener("click", resultImage);
 $("copyBtn").addEventListener("click", copyLink);
+$("msgNext").addEventListener("click", sendMsg);
+$("msgSkip").addEventListener("click", () => { msgText = ""; finish(); });
 $("againBtn").addEventListener("click", start);
+
+/* تهيئة النصوص من بلوك الرسالة */
+$("qcount").textContent = ar(QS.length);
+document.querySelector("#msg .qtext").textContent = MESSAGE_STEP.prompt;
+document.querySelector(".msgHint").textContent = MESSAGE_STEP.hint;
+$("msgInput").placeholder = MESSAGE_STEP.placeholder;
+$("msgInput").maxLength = MESSAGE_STEP.maxLength;
 </script>
 </body>
 </html>
