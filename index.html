@@ -508,23 +508,23 @@ async function resultImage(){
   x.fillText(ar(r.score) + " من " + ar(TOTAL), cx, cy + 130);
 
   x.fillStyle = "#ffffff"; x.font = F(900, 52);
-  x.fillText(band.verdict, W/2, 930);
+  x.fillText(band.verdict, W/2, 902);
 
   x.fillStyle = "#a8b2c7"; x.font = F(400, 34);
-  wrapText(x, band.sub, W/2, 992, W - 160, 48);
+  wrapText(x, band.sub, W/2, 960, W - 160, 46);
 
   if (r.msg){
-    const boxTop = 1082, boxH = 196;
+    const boxTop = 1032, boxH = 184;
     x.fillStyle = "rgba(240,201,107,.12)";
     x.strokeStyle = "rgba(240,201,107,.35)"; x.lineWidth = 3;
     x.beginPath();
     if (x.roundRect) x.roundRect(90, boxTop, W - 180, boxH, 28); else x.rect(90, boxTop, W - 180, boxH);
     x.fill(); x.stroke();
     x.fillStyle = "#f0c96b"; x.font = F(700, 26);
-    x.fillText("رسالتي لمازن", W/2, boxTop + 46);
+    x.fillText("رسالتي لمازن", W/2, boxTop + 44);
     x.fillStyle = "#ffffff"; x.font = F(400, 32);
     const lines = wrapLines(x, r.msg, W - 280);
-    lines.slice(0, 2).forEach((l, i) => x.fillText(l, W/2, boxTop + 100 + i * 44));
+    lines.slice(0, 2).forEach((l, i) => x.fillText(l, W/2, boxTop + 94 + i * 44));
     if (lines.length > 2){
       x.fillStyle = "rgba(255,255,255,.5)"; x.font = F(400, 28);
       x.fillText("…", W/2, boxTop + 100 + 2 * 44);
@@ -532,7 +532,7 @@ async function resultImage(){
   }
 
   x.fillStyle = "rgba(255,255,255,.45)"; x.font = F(600, 30);
-  x.fillText("جرّب إنت كمان: " + SITE_URL.replace(/^https?:\/\//, ""), W/2, H - 70);
+  x.fillText("جرّب إنت كمان: " + SITE_URL.replace(/^https?:\/\//, ""), W/2, H - 52);
 
   const blob = await new Promise(res => c.toBlob(res, "image/png"));
   if (!blob) return;
