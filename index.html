@@ -153,6 +153,7 @@
     transition:opacity .2s,transform .2s;z-index:9
   }
   .toast.show{opacity:1;transform:translate(-50%,0)}
+  .storyNote{font-size:12.5px;line-height:1.7;color:#6f7891;margin:-4px 0 14px;text-align:center;padding:0 6px}
 </style>
 </head>
 <body>
@@ -185,7 +186,7 @@
     <p class="msgHint">Anything you want to tell me, or skip it if you're in a hurry.</p>
     <textarea id="msgInput" class="msgBox" rows="5" maxlength="220" placeholder="Your message for Mazen…"></textarea>
     <button class="btn" id="msgNext">Done, show me my score</button>
-    <button class="btn ghost" id="msgSkip">Skip the message</button>
+    <p class="msgHint" id="msgWarn" style="display:none;color:#f0c96b;margin:12px 0 0;text-align:center">Write something first, even one line 🙂</p>
   </section>
 
   <!-- ============ RESULT ============ -->
@@ -216,6 +217,8 @@
       <div class="msgCardBody" id="msgCardBody"></div>
     </div>
     <button class="btn" id="shareBtn">Share my score on WhatsApp</button>
+    <button class="btn ghost" id="storyBtn">Share to my story</button>
+    <p class="storyNote">Instagram won't let a website add the link sticker for you. Share the image, then tap the sticker and paste the link.</p>
     <button class="btn ghost" id="imgBtn">Download my result as an image</button>
     <button class="btn ghost" id="copyBtn">Copy the quiz link</button>
     <div class="section-title">See the correct answers</div>
@@ -302,7 +305,7 @@ const QUESTIONS = [
 /* Message step - comes after the last question and does not count towards the score */
 const MESSAGE_STEP = {
   prompt: "Write me a message",
-  hint: "Anything you want to tell me, or skip it if you're in a hurry.",
+  hint: "Anything you want to tell me. One line is plenty.",
   placeholder: "Your message for Mazen…",
   maxLength: 220
 };
@@ -399,7 +402,14 @@ function showMsg(){
 }
 
 function sendMsg(){
-  msgText = ($("msgInput").value || "").trim().slice(0, MESSAGE_STEP.maxLength);
+  const v = ($("msgInput").value || "").trim();
+  if (!v){
+    $("msgWarn").style.display = "block";
+    try { $("msgInput").focus(); } catch(e){}
+    return;
+  }
+  $("msgWarn").style.display = "none";
+  msgText = v.slice(0, MESSAGE_STEP.maxLength);
   finish();
 }
 
@@ -468,6 +478,88 @@ function share(){
   } else {
     window.open("https://wa.me/?text=" + encodeURIComponent(text + "\n" + SITE_URL), "_blank");
   }
+}
+
+/* Story image (1080x1920) - share sheet with the file, download where files can't be shared */
+async function storyImage(){
+  const r = lastResult || { pct: 0, score: 0 };
+  const band = VERDICTS.find(b => r.pct >= b.min) || VERDICTS[VERDICTS.length - 1];
+  const W = 1080, H = 1920;
+  const c = document.createElement("canvas");
+  c.width = W; c.height = H;
+  const x = c.getContext("2d");
+
+  try { await document.fonts.load("900 120px Cairo"); await document.fonts.load("600 44px Cairo"); } catch(e){}
+  const F = (w, sz) => w + " " + sz + "px Cairo, system-ui, sans-serif";
+
+  const bg = x.createRadialGradient(W/2, 0, 120, W/2, 0, H);
+  bg.addColorStop(0, "#1d2544"); bg.addColorStop(.45, "#10152a"); bg.addColorStop(1, "#080a12");
+  x.fillStyle = bg; x.fillRect(0, 0, W, H);
+  x.textAlign = "center"; x.direction = "ltr";
+
+  const bw = 470, bh = 86, bx = W/2 - bw/2, by = 186;
+  x.fillStyle = "rgba(240,201,107,.14)"; x.strokeStyle = "rgba(240,201,107,.35)"; x.lineWidth = 3;
+  x.beginPath(); if (x.roundRect) x.roundRect(bx, by, bw, bh, 43); else x.rect(bx, by, bw, bh);
+  x.fill(); x.stroke();
+  x.fillStyle = "#f0c96b"; x.font = F(600, 34);
+  x.fillText("Quick quiz • 1 minute", W/2, by + 56);
+
+  x.fillStyle = "#ffffff"; x.font = F(900, 112);
+  x.fillText("Do You Know Me?", W/2, 440);
+  x.fillStyle = "#b9c1d4"; x.font = F(600, 46);
+  x.fillText("9 questions about Mazen", W/2, 520);
+
+  const cx = W/2, cy = 950, rad = 268;
+  x.beginPath(); x.arc(cx, cy, rad, 0, Math.PI*2);
+  x.strokeStyle = "rgba(255,255,255,.09)"; x.lineWidth = 38; x.stroke();
+  x.beginPath(); x.arc(cx, cy, rad, -Math.PI/2, -Math.PI/2 + Math.PI*2*(r.pct/100));
+  const grad = x.createLinearGradient(cx-rad, cy-rad, cx+rad, cy+rad);
+  grad.addColorStop(0, "#f7d98a"); grad.addColorStop(1, "#e2b558");
+  x.strokeStyle = grad; x.lineWidth = 38; x.lineCap = "round"; x.stroke();
+
+  const numTxt = String(r.pct), gap = 8;
+  x.textAlign = "left";
+  x.font = F(900, 190);
+  const nw = x.measureText(numTxt).width;
+  x.font = F(900, 92);
+  const pw = x.measureText("%").width;
+  const startX = cx - (nw + gap + pw) / 2;
+  x.fillStyle = "#ffffff"; x.font = F(900, 190);
+  x.fillText(numTxt, startX, cy + 62);
+  x.fillStyle = "#f0c96b"; x.font = F(900, 92);
+  x.fillText("%", startX + nw + gap, cy + 22);
+  x.textAlign = "center";
+  x.fillStyle = "#8f99b1"; x.font = F(600, 38);
+  x.fillText(r.score + " of " + TOTAL, cx, cy + 132);
+
+  x.fillStyle = "#ffffff"; x.font = F(900, 60);
+  wrapText(x, band.verdict, W/2, 1330, W - 180, 72);
+  x.fillStyle = "#a8b2c7"; x.font = F(400, 36);
+  wrapText(x, band.sub, W/2, 1450, W - 220, 50);
+
+  const url = SITE_URL.replace(/^https?:\/\//, "");
+  x.font = F(700, 40);
+  const uw = x.measureText(url).width;
+  const pillW = uw + 92, pillH = 94, px = W/2 - pillW/2, py = H - 300;
+  x.fillStyle = "rgba(240,201,107,.12)"; x.strokeStyle = "rgba(240,201,107,.4)"; x.lineWidth = 3;
+  x.beginPath(); if (x.roundRect) x.roundRect(px, py, pillW, pillH, 47); else x.rect(px, py, pillW, pillH);
+  x.fill(); x.stroke();
+  x.fillStyle = "#f0c96b";
+  x.fillText(url, W/2, py + 62);
+  x.fillStyle = "rgba(255,255,255,.42)"; x.font = F(600, 30);
+  x.fillText("Add it as a link sticker", W/2, H - 140);
+
+  const blob = await new Promise(res => c.toBlob(res, "image/png"));
+  if (!blob) return;
+  const file = new File([blob], "mazen-quiz-story.png", { type: "image/png" });
+  if (navigator.canShare && navigator.canShare({ files: [file] })){
+    try { await navigator.share({ files: [file] }); return; } catch(e){}
+  }
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "mazen-quiz-story.png";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
 
 /* Result image (1080x1350) - share it or download it */
@@ -595,10 +687,11 @@ function fallbackCopy(text, done){
 $("startBtn").addEventListener("click", start);
 $("shareBtn").addEventListener("click", share);
 $("imgBtn").addEventListener("click", resultImage);
+$("storyBtn").addEventListener("click", storyImage);
 $("copyBtn").addEventListener("click", copyLink);
 $("msgNext").addEventListener("click", sendMsg);
-$("msgSkip").addEventListener("click", () => { msgText = ""; finish(); });
 $("againBtn").addEventListener("click", start);
+$("msgInput").addEventListener("input", () => { $("msgWarn").style.display = "none"; });
 
 /* wire the text up from the message block */
 $("qcount").textContent = ar(QS.length);
