@@ -77,10 +77,6 @@
   }
   .msgBox:focus{border-color:#f0c96b;background:rgba(240,201,107,.07)}
   .msgBox::placeholder{color:#6f7891}
-  .nameLbl{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#8f99b0;margin:0 0 8px;font-weight:600}
-  .nameLbl span{text-transform:none;letter-spacing:0;color:#6f7891;font-weight:500;font-size:13px}
-  .nameBox{margin-bottom:14px;border-radius:14px;padding:12px 14px}
-  .notice{font-size:13px;color:#8f99b0;line-height:1.6;margin:-6px 0 16px}
   .msgCard{
     background:rgba(240,201,107,.1);border:1px solid rgba(240,201,107,.3);
     border-radius:18px;padding:14px 18px;margin-bottom:18px
@@ -167,7 +163,7 @@
   <section id="intro" class="screen active">
     <div class="badge">Quick quiz • 1 minute</div>
     <h1>Do you actually know me?</h1>
-    <p class="lead"><b id="qcount">9</b> questions about me, plus a message you write for me. If you're a real friend you'll score <b>100%</b> without even thinking.</p>
+    <p class="lead"><b id="qcount">9</b> questions about me. If you're a real friend you'll score <b>100%</b> without even thinking.</p>
     <button class="btn" id="startBtn">Let's go</button>
     <p class="foot">From Mazen • No sign-up, no nothing<br>Just pick one answer per question</p>
   </section>
@@ -180,20 +176,6 @@
     <div class="bar"><i id="barFill"></i></div>
     <h2 class="qtext" id="qText"></h2>
     <div class="opts" id="opts"></div>
-  </section>
-
-  <!-- ============ MESSAGE ============ -->
-  <section id="msg" class="screen">
-    <div class="topbar"><div class="counter">Last step</div></div>
-    <div class="bar"><i id="barFill2"></i></div>
-    <h2 class="qtext">Write me a message</h2>
-    <p class="msgHint">Anything you want to tell me, or skip it if you're in a hurry.</p>
-    <p class="nameLbl">Your name <span>· optional, so I know who played</span></p>
-    <input id="nameInput" class="msgBox nameBox" type="text" maxlength="30" placeholder="Name (optional)" autocomplete="off" autocapitalize="words">
-    <textarea id="msgInput" class="msgBox" rows="5" maxlength="220" placeholder="Your message for Mazen…"></textarea>
-    <p class="notice">Your name, score and message are saved and sent to Mazen.</p>
-    <button class="btn" id="msgNext">Done, show me my score</button>
-    <p class="msgHint" id="msgWarn" style="display:none;color:#f0c96b;margin:12px 0 0;text-align:center">Write something first, even one line 🙂</p>
   </section>
 
   <!-- ============ RESULT ============ -->
@@ -218,10 +200,6 @@
       </div>
       <p class="verdict" id="verdict"></p>
       <p class="verdict-sub" id="verdictSub"></p>
-    </div>
-    <div class="msgCard" id="msgCard" style="display:none">
-      <div class="msgCardTitle">Your message for Mazen</div>
-      <div class="msgCardBody" id="msgCardBody"></div>
     </div>
     <button class="btn" id="shareBtn">Share my score on WhatsApp</button>
     <button class="btn ghost" id="storyBtn">Share to my story</button>
@@ -309,14 +287,6 @@ const QUESTIONS = [
 ];
 /* ============ end of question block - nothing below needs editing ============ */
 
-/* Message step - comes after the last question and does not count towards the score */
-const MESSAGE_STEP = {
-  prompt: "Write me a message",
-  hint: "Anything you want to tell me. One line is plenty.",
-  placeholder: "Your message for Mazen…",
-  maxLength: 220
-};
-
 /* Result lines - by percentage, highest band first */
 const VERDICTS = [
   { min: 100, verdict: "You know me better than I do 😂", sub: "100%… not a single one missed. You're a real friend." },
@@ -326,74 +296,10 @@ const VERDICTS = [
   { min: 0,   verdict: "We're still on chapter one 😄",   sub: "No worries - the right answers are below. Let me introduce myself." }
 ];
 
-function SHARE_TEXT(pct, score, total, msg){
+function SHARE_TEXT(pct, score, total){
   let t = "I know Mazen " + pct + "% 😅\n(" + score + " of " + total + ")";
-  if (msg) t += "\n\nMy message for Mazen:\n\"" + msg + "\"";
   t += "\n\nSee how well you know him in \"Do You Know Me?\"";
   return t;
-}
-
-
-/* ================= Results logging - optional, never blocks the quiz ================= */
-const STORE_URL = "https://api.restful-api.dev/objects/ff808181a2289a8e01a262a470a40a57";
-const PENDING_KEY = "gdm_pending_runs";
-
-function jfetch(url, opt, ms){
-  const ctl = new AbortController();
-  const timer = setTimeout(() => { try { ctl.abort(); } catch(e){} }, ms || 7000);
-  return fetch(url, Object.assign({ signal: ctl.signal, cache: "no-store" }, opt || {}))
-    .finally(() => clearTimeout(timer));
-}
-function rid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
-function pendingRead(){ try { return JSON.parse(localStorage.getItem(PENDING_KEY) || "[]"); } catch(e){ return []; } }
-function pendingWrite(a){ try { localStorage.setItem(PENDING_KEY, JSON.stringify(a.slice(-20))); } catch(e){} }
-
-async function storeGet(){
-  const r = await jfetch(STORE_URL, { method: "GET" });
-  if (!r.ok) throw new Error("store " + r.status);
-  const j = await r.json();
-  const d = (j && j.data) || {};
-  return { v: 1, views: Number(d.views) || 0, runs: Array.isArray(d.runs) ? d.runs : [] };
-}
-async function storePut(d){
-  const r = await jfetch(STORE_URL, {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ name: "guess-mazen-runs", data: d })
-  });
-  if (!r.ok) throw new Error("store " + r.status);
-}
-function mergeRuns(base, extra){
-  const seen = {}; const out = [];
-  (base || []).concat(extra || []).forEach(r => {
-    if (!r) return;
-    if (r.id){ if (seen[r.id]) return; seen[r.id] = 1; }
-    out.push(r);
-  });
-  out.sort((a, b) => (a.ts || 0) - (b.ts || 0));
-  return out.slice(-400);
-}
-async function pushRuns(runs){
-  const d = await storeGet();
-  d.runs = mergeRuns(d.runs, runs);
-  await storePut(d);
-}
-function logRun(run){
-  return pushRuns([run]).catch(() => { pendingWrite(pendingRead().concat([run])); });
-}
-function flushPending(){
-  const p = pendingRead();
-  if (!p.length) return;
-  pushRuns(p).then(() => pendingWrite([])).catch(() => {});
-}
-function countView(){
-  try {
-    if (sessionStorage.getItem("gdm_viewed")) return;
-    sessionStorage.setItem("gdm_viewed", "1");
-  } catch(e){ return; }
-  storeGet()
-    .then(d => { d.views = (Number(d.views) || 0) + 1; return storePut(d); })
-    .catch(() => {});
 }
 
 /* ================= Engine - nothing below this line needs editing ================= */
@@ -402,9 +308,9 @@ const ar = n => String(n); /* western numerals */
 const $ = id => document.getElementById(id);
 const QS = QUESTIONS;
 const TOTAL = QS.length;
-const SITE_URL = location.href.split("#")[0].split("?")[0]; /* clean url: no query junk from shares */
+const SITE_URL = location.href.split("#")[0].split("?")[0];
 
-let idx = 0, answers = [], locked = false, lastResult = null, msgText = "", msgName = "";
+let idx = 0, answers = [], locked = false, lastResult = null;
 
 function show(id){
   document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
@@ -413,12 +319,7 @@ function show(id){
 }
 
 function start(){
-  idx = 0; answers = []; locked = false; lastResult = null; msgText = "";
-  $("msgInput").value = "";
-  $("nameInput").value = "";
-  msgName = "";
-  countView();
-  $("msgCard").style.display = "none";
+  idx = 0; answers = []; locked = false; lastResult = null;
   $("qTotal").textContent = ar(TOTAL);
   $("scoreMax").textContent = ar(TOTAL);
   render();
@@ -463,28 +364,8 @@ function pick(i, btn){
   answers[idx] = i;
   setTimeout(() => {
     if (idx + 1 < TOTAL){ idx++; render(); }
-    else showMsg();
+    else finish();
   }, 210);
-}
-
-function showMsg(){
-  $("barFill2").style.width = "100%";
-  $("msgInput").value = msgText;
-  show("msg");
-  setTimeout(() => { try { $("msgInput").focus(); } catch(e){} }, 350);
-}
-
-function sendMsg(){
-  const v = ($("msgInput").value || "").trim();
-  if (!v){
-    $("msgWarn").style.display = "block";
-    try { $("msgInput").focus(); } catch(e){}
-    return;
-  }
-  $("msgWarn").style.display = "none";
-  msgText = v.slice(0, MESSAGE_STEP.maxLength);
-  msgName = (($("nameInput").value || "").trim()).slice(0, 30);
-  finish();
 }
 
 function finish(){
@@ -492,15 +373,11 @@ function finish(){
   let score = 0;
   QS.forEach((q, i) => { const o = q.options[answers[i]]; if (o && o.correct === true) score++; });
   const pct = Math.round(score / TOTAL * 100);
-  lastResult = { score: score, pct: pct, msg: msgText };
-  /* log it. If the store is down or slow the quiz carries on regardless */
-  try { logRun({ id: rid(), n: msgName || "", s: score, t: TOTAL, m: msgText || "", ts: Date.now() }); } catch(e){}
+  lastResult = { score: score, pct: pct };
 
   const band = VERDICTS.find(b => pct >= b.min) || VERDICTS[VERDICTS.length - 1];
   $("verdict").textContent = band.verdict;
   $("verdictSub").textContent = band.sub;
-  if (msgText){ $("msgCardBody").textContent = msgText; $("msgCard").style.display = "block"; }
-  else { $("msgCard").style.display = "none"; }
 
   // percentage counter + ring arc
   const pctEl = $("pctNum");
@@ -548,7 +425,7 @@ function finish(){
 
 function share(){
   const r = lastResult || { pct: 0, score: 0 };
-  const text = SHARE_TEXT(ar(r.pct), ar(r.score), ar(TOTAL), r.msg || "");
+  const text = SHARE_TEXT(ar(r.pct), ar(r.score), ar(TOTAL));
   if (navigator.share){
     navigator.share({ text: text, url: SITE_URL }).catch(() => {});
   } else {
@@ -703,8 +580,7 @@ async function resultImage(){
     if (x.roundRect) x.roundRect(90, boxTop, W - 180, boxH, 28); else x.rect(90, boxTop, W - 180, boxH);
     x.fill(); x.stroke();
     x.fillStyle = "#f0c96b"; x.font = F(700, 26);
-    x.fillText("My message for Mazen", W/2, boxTop + 44);
-    x.fillStyle = "#ffffff"; x.font = F(400, 32);
+      x.fillStyle = "#ffffff"; x.font = F(400, 32);
     const lines = wrapLines(x, r.msg, W - 280);
     lines.slice(0, 2).forEach((l, i) => x.fillText(l, W/2, boxTop + 94 + i * 44));
     if (lines.length > 2){
@@ -765,17 +641,8 @@ $("shareBtn").addEventListener("click", share);
 $("imgBtn").addEventListener("click", resultImage);
 $("storyBtn").addEventListener("click", storyImage);
 $("copyBtn").addEventListener("click", copyLink);
-$("msgNext").addEventListener("click", sendMsg);
 $("againBtn").addEventListener("click", start);
-$("msgInput").addEventListener("input", () => { $("msgWarn").style.display = "none"; });
 
-/* wire the text up from the message block */
-$("qcount").textContent = ar(QS.length);
-document.querySelector("#msg .qtext").textContent = MESSAGE_STEP.prompt;
-document.querySelector(".msgHint").textContent = MESSAGE_STEP.hint;
-$("msgInput").placeholder = MESSAGE_STEP.placeholder;
-$("msgInput").maxLength = MESSAGE_STEP.maxLength;
-setTimeout(flushPending, 2000);
 </script>
 </body>
 </html>
